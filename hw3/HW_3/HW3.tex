@@ -1,0 +1,89 @@
+\documentclass{article}
+\input{matthew_commands}
+
+\title{\textbf{\textsf{Stat 175: Homework 3}}}
+\author{\textsf{Prof. Morgane Austern}}
+\date{\textsf{Spring 2026}}
+
+\begin{document}
+
+\maketitle
+
+Please submit your solutions to \href{https://www.gradescope.com/courses/1244242}{\underline{Gradescope}} by \textbf{Friday, February $\bm{20}^{\text{th}}$, 11:59pm}.\newpar
+
+\begin{tcolorbox}[colback = gray!16, enhanced, boxrule=0pt, frame hidden, sharp corners, borderline west={3pt}{-1.5pt}{black!80},breakable]
+\textbf{Exercise 1 (SBM Communities).} Let $G = (V, E)$ be a random graph on $n$ vertices from a Stochastic Block Model (SBM) with $k = 2$ communities. Each vertex $i$ belongs to community $z_i \in \{1, 2\}$ with equal probability: $\pi_1 = \pi_2 = \tfrac12$. Conditioned on the community labels $(z_i)_{i\in V}$, the edges are independent and satisfy
+\begin{align}
+    \P\l((i, j) \in E \mid z_i = a, z_j = b\r) = \begin{cases}
+p, & a = b\\
+q, & a \neq b.
+    \end{cases}
+\end{align}
+for some $0 \leq p, q\leq1$. Thus $p$ is the within-community connection probability, and $q$ is the between-community connection probability. For two distinct vertices $i$ and $j$, define the number of common neighbors
+\begin{align}
+    C_{ij} = \abs{\{k \in V\setminus\{i, j\} : k \text{ is adjacent to both } i, j \}}.
+\end{align}
+
+\begin{enumerate}[$(a)$]
+    \item Compute $\E[C_{ij} \mid z_i = z_j]$, the expected number of common neighbors of $i$ and $j$ when they are in the \textit{same} community.
+    \item Compute $\E[C_{ij} \mid z_i \neq z_j]$, the expected number of common neighbors of $i$ and $j$ when they are in \textit{different} communities.
+    \item Compare your two expressions. Which of the two expectations is larger (or are they equal)? Does your conclusion depend on whether $p>q$ or $p<q$?
+    \item Based on your answers, propose a simple rule that attempts to decide whether a given pair $(i,j)$ belongs to the same community or to different communities.
+\end{enumerate}
+\end{tcolorbox}
+
+\vspace{12pt}
+
+\begin{tcolorbox}[colback = gray!16, enhanced, boxrule=0pt, frame hidden, sharp corners, borderline west={3pt}{-1.5pt}{black!80},breakable]
+\textbf{Exercise 2 (Contextualized SBM).} In the Contextualized Stochastic Block Model (CSBM), we observe both a graph $G$
+and a set of node features $X$. Let $n$ be the number of nodes and $k= 2$ be the number of communities. Each node $i$ has a latent community $y_i \in\{+1,-1\}$ assigned uniformly
+at random. Let $\bm v \sim N(0,\tfrac1d\mathbf I_d)$. We associate each node $i$ with a feature vector
+\begin{align}
+    X_i = \sqrt{\frac{1}{d}}y_i\frac{\bm v}{\|\bm v\|} + \sigma \mathbf Z_i,
+\end{align}
+where $\sigma > 0$ and $\mathbf Z_i \sim N(0, \tfrac1d\mathbf I_d)$. Suppose again that the within-community edge probability is $p_{11} = p_{-1, -1} = p$ and the between-community edge probability is $p_{1, -1} = q$. Let $n = 500$ and $d = 250$.
+\begin{enumerate}[$(a)$]
+    \item First, let us ignore the features $(X_i)$ for now, and focus only on the graph $G$. Recall the two main steps of the Spectral Clustering Algorithm mentioned in class:
+    \begin{enumerate}[1.]
+        \item Compute the eigenvector $e_2$ which corresponds to the second smallest eigenvalue $\lambda_2$ of the Laplacian matrix $L =  D-A$ (recall that we already know $\lambda_1 = 0$, and $e_1 = (1, \hdots, 1)$).
+        \item Cluster the entries $(e_{2, i})_{i\leq n}$ using the $k$-means algorithm, and assign communities from this.
+    \end{enumerate}
+    Do the above algorithm for three different sets of values for $p$ and $q$:
+    \begin{align}
+        {p \choose q} = {0.8 \choose 0.6},\ \ {\frac{4\log^2(n)}{3n}\choose \frac{\log^2(n)}{n}},\ \ {\frac{4}{3n}\choose\frac1n}.
+    \end{align}
+    What do you observe?
+    \item Imagine now that $\sigma = 0$, meaning $X_i = \sqrt{\frac{1}{d}}y_i\frac{\bm v}{\|\bm v\|}$. What is the top eigenvector of $\tfrac1dXX^\intercal$? If $\sigma$ is instead small but not exactly zero, what can we expect for the top eigenvector of $\tfrac1dXX^\intercal$?
+    \item Implement the following spectral method: obtain the top eigenvector of $\tfrac1dXX^\intercal$, and call it $\hat v_1$. Run the $k$-means clustering algorithm on the entries of $\hat v_1$, and assign communities correspondingly. Do this for $\sigma = 0, 0.1, 0.5, 1.$ What do you observe?
+    \item Now, for each vertex $i$, define the vector $B_i := (e_{2, i}, \hat v_{1, i})$. Run the $k$-means algorithm on $(B_i)_{i\leq n}$ and classify into communities again. What do you observe now?
+\end{enumerate}
+\end{tcolorbox}
+
+\vspace{12pt}
+
+\begin{tcolorbox}[colback = gray!16, enhanced, boxrule=0pt, frame hidden, sharp corners, borderline west={3pt}{-1.5pt}{black!80},breakable]
+\textbf{Exercise 3 (Motifs in Erd\H{o}s--R\'enyi).} Consider the Erd\H{o}s--R\'enyi Random Graph $G(n,p)$ on vertices $\{1,\hdots, n\}$, where each edge exists independently with probability $p$. Let $H$ be a fixed simple graph (our motif) with vertex set $V(H)$ and edge set $E(H)$, and define 
+\begin{align}
+    v(H) := |V(H)|\quad\quad e(H) := |E(H)|\quad\quad d(H) := \frac{e(H)}{v(H)}.
+\end{align}
+Let $X$ be the number of (labelled) copies of $H$ inside our $G(n, p)$ graph.
+\begin{enumerate}[$(a)$]
+    \item Show that 
+    \begin{align}
+        \E[X] = \Theta\l(n^{v(H)}p^{e(H)}\r)\ \text{ as } \ n\to\infty,
+    \end{align}
+    where the implicit constants may depend on $H$, but not on $n$ or $p$. 
+    \item Deduce that if 
+    \begin{align}
+        p \ll n^{-1/d(H)}\quad \l(\text{i.e., } p\cdot n^{1/d(H)} \to 0\r),
+    \end{align}
+    then we must have $\E[X] \to 0$ as $n\to\infty$.
+    \item Conclude that, under this condition on $p$, the probability that $G(n,p)$ contains at
+least one copy of $H$ also tends to 0 as $n\to\infty$. 
+\end{enumerate}
+\end{tcolorbox}
+
+\vspace{12pt}
+
+
+\end{document}
